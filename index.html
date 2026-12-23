@@ -654,19 +654,18 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // ১. Prime Choice BD Firebase Config
+    // ১. আপনার সচল Prime Choice BD Firebase Config
     const firebaseConfig = {
-      apiKey: "AIzaSyCwMF7nwPbm2pnddi-Aw5_bndH5g6hKtgU",
-      authDomain: "prime-choice-bd.firebaseapp.com",
-      projectId: "prime-choice-bd",
-      storageBucket: "prime-choice-bd.firebasestorage.app",
-      messagingSenderId: "293646663310",
-      appId: "1:293646663310:web:275c575ffd35eb25c353df"
+      apiKey: "AIzaSyDT0TRqSrU2GYcPYQS4NHj-toLA8pPxy-s",
+      authDomain: "prime-choice-bd-94019.firebaseapp.com",
+      projectId: "prime-choice-bd-94019",
+      storageBucket: "prime-choice-bd-94019.firebasestorage.app",
+      messagingSenderId: "694444485843",
+      appId: "1:694444485843:web:54b1b87c6b4db2691cf826"
     };
 
     // ২. নিরাপত্তা ও ImgBB ছবি আপলোড সেটিংস
-    const ADMIN_UID = "CguUyMp91Xf6GtClpScULTHrdW43";
-    const SITE_KEY = "prime_choice_bd";
+    const ADMIN_UID = "oNWHB6nVRLcO3E4h6JFhn7gqoSj2";
     const IMGBB_API_KEY = "a48867b0bf44989ade999c49bc5f44e0";
     const SHOP_PHONE = "01714242473";
 
@@ -681,11 +680,11 @@
     let allProductsList = [];
     let cachedProducts = {};
     let currentFilter = 'ALL';
-    let currentSiteUrl = localStorage.getItem('primechoicebd_site_url') || 'https://primechoicebd.blogspot.com';
+    let currentSiteUrl = localStorage.getItem('primechoice_site_url') || 'https://primechoicebd.blogspot.com';
 
     function applySiteLink(url) {
       currentSiteUrl = url || 'https://primechoicebd.blogspot.com';
-      localStorage.setItem('primechoicebd_site_url', currentSiteUrl);
+      localStorage.setItem('primechoice_site_url', currentSiteUrl);
       $('visitSiteBtn').href = currentSiteUrl;
       if ($('sUrl')) $('sUrl').value = currentSiteUrl;
     }
@@ -810,9 +809,7 @@
         allOrders = [];
         snap.forEach(doc => {
           const d = doc.data();
-          if (!d.site || d.site === SITE_KEY) {
-            allOrders.push({ docId: doc.id, ...d });
-          }
+          allOrders.push({ ...d, docId: doc.id });
         });
         allOrders.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         updateStats();
@@ -893,20 +890,20 @@
             <td style="white-space:pre-line;font-size:13px;">${esc(o.items)}</td>
             <td>
               <b style="color:var(--dark-green);font-size:16px;">৳${Number(o.total || 0).toLocaleString()}</b><br/>
-              <small>ডেলিভারি: ৳${o.fee || 0}</small><br/>
+              <small>ডেলিভারি: ৳${esc(o.fee || 0)}</small><br/>
               <small>${esc(o.pay || 'COD')}</small>
               ${o.trx ? `<br/><small style="color:#ea580c">Trx: ${esc(o.trx)}</small>` : ''}
             </td>
             <td>
               <span class="badge st-${esc(st)}">${esc(st)}</span><br/>
-              <select class="st-sel" style="margin-top:6px" onchange="changeOrderStatus('${o.docId}', this.value)">
+              <select class="st-sel" style="margin-top:6px" data-id="${esc(o.docId)}" onchange="changeOrderStatus(this.dataset.id, this.value)">
                 ${['নতুন','কনফার্মড','শিপড','ডেলিভারড','বাতিল'].map(s => `<option value="${s}" ${s===st?'selected':''}>${s}</option>`).join('')}
               </select>
             </td>
             <td>
-              <button type="button" class="btn-sm" onclick="openInvoice('${o.docId}')">🖨 মেমো</button>
+              <button type="button" class="btn-sm" data-id="${esc(o.docId)}" onclick="openInvoice(this.dataset.id)">🖨 মেমো</button>
               ${waNum ? `<br/><a href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" class="btn-wa">💬 WhatsApp</a>` : ''}
-              <br/><button type="button" class="btn-del" style="margin-top:5px" onclick="deleteOrder('${o.docId}')">🗑</button>
+              <br/><button type="button" class="btn-del" style="margin-top:5px" data-id="${esc(o.docId)}" onclick="deleteOrder(this.dataset.id)">🗑</button>
             </td>
           </tr>
         `;
@@ -940,10 +937,10 @@
         <div class="inv-row"><span>ঠিকানা:</span><span>${esc(o.address)} (${esc(o.zone || '')})</span></div>
         <div class="inv-row"><span>পেমেন্ট পদ্ধতি:</span><span>${esc(o.pay)} ${o.trx ? '('+esc(o.trx)+')' : ''}</span></div>
         <div class="inv-items"><b>পণ্যের তালিকা:</b>\n${esc(o.items)}</div>
-        <div class="inv-row"><span>পণ্যের মূল্য:</span><span>৳${sub}</span></div>
-        <div class="inv-row"><span>ডেলিভারি চার্জ:</span><span>৳${o.fee || 0}</span></div>
+        <div class="inv-row"><span>পণ্যের মূল্য:</span><span>৳${esc(sub)}</span></div>
+        <div class="inv-row"><span>ডেলিভারি চার্জ:</span><span>৳${esc(o.fee || 0)}</span></div>
         <div class="inv-row" style="font-size:18px;border-top:1px solid var(--line);padding-top:8px;">
-          <b>সর্বমোট বিল:</b><b style="color:var(--dark-green)">৳${o.total || 0}</b>
+          <b>সর্বমোট বিল:</b><b style="color:var(--dark-green)">৳${esc(o.total || 0)}</b>
         </div>
         <div class="modal-foot">
           <button type="button" style="background:var(--dark-green);color:#fff" onclick="window.print()">🖨 প্রিন্ট / PDF সেভ</button>
@@ -960,7 +957,7 @@
       let csv = '\uFEFFOrder ID,Name,Phone,Address,Zone,Items,Delivery Fee,Total,Payment,TrxID,Status\n';
       allOrders.forEach(o => {
         const row = [o.orderId || o.docId.slice(0,6), o.name, o.phone, o.address, o.zone, o.items, o.fee, o.total, o.pay, o.trx, o.status]
-          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+          .map(v => { let t = String(v ?? ''); if (/^[=+\-@]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }).join(',');
         csv += row + '\n';
       });
       const a = document.createElement('a');
